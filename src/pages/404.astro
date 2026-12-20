@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 - 페이지를 찾을 수 없습니다">
+  <div class="py-20 text-center">
+    <p class="text-6xl font-extrabold text-sky-600 dark:text-sky-400">404</p>
+    <h1 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white">페이지를 찾을 수 없습니다</h1>
+    <p class="mt-2 text-slate-600 dark:text-slate-400">요청하신 주소가 변경되었거나 존재하지 않습니다.</p>
+    <a
+      href="/"
+      class="mt-6 inline-flex items-center px-5 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 text-sm font-medium transition-colors"
+    >
+      홈으로 돌아가기
+    </a>
+  </div>
+</BaseLayout>

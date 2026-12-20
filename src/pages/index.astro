@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE_TITLE, SITE_DESCRIPTION, SOCIAL_LINKS } from '../consts';
+
+const allPosts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const recentPosts = allPosts.slice(0, 8);
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+  <section class="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-10 mb-8 border-b border-slate-200 dark:border-slate-800">
+    <img
+      src="/assets/img/aboutme1.jpeg"
+      alt="김민영 프로필"
+      class="w-20 h-20 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-slate-700 shrink-0"
+    />
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        {SITE_TITLE}
+      </h1>
+      <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+        열심히 공부하고 있는 중니어 개발자입니다. 금융권 IT, Java/Spring 백엔드, 인프라, 그리고 AI/LLM 실무 경험을 기록합니다.
+      </p>
+      <div class="mt-4 flex flex-wrap items-center gap-3 text-sm font-medium">
+        <a
+          href="/about"
+          class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 transition-colors"
+        >
+          About Me
+        </a>
+        <a
+          href={SOCIAL_LINKS.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+        >
+          GitHub
+        </a>
+        <a
+          href={SOCIAL_LINKS.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+        >
+          LinkedIn
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        최근 포스트 ({allPosts.length})
+      </h2>
+      <a href="/posts" class="text-sm font-medium text-sky-600 dark:text-sky-400 hover:underline">
+        전체 보기 &rarr;
+      </a>
+    </div>
+
+    <div>
+      {recentPosts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+
+    {allPosts.length > recentPosts.length && (
+      <div class="mt-8 text-center">
+        <a
+          href="/posts"
+          class="inline-flex items-center px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+        >
+          모든 포스트 보기 ({allPosts.length}개) &rarr;
+        </a>
+      </div>
+    )}
+  </section>
+</BaseLayout>

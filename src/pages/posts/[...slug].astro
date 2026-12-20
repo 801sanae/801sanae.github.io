@@ -1,0 +1,100 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import Disqus from '../../components/Disqus.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, subtitle, description, pubDate, tags, coverImg } = post.data;
+
+const formattedDate = pubDate.toLocaleDateString('ko-KR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const postUrl = new URL(`/posts/${post.id}/`, Astro.site).toString();
+---
+
+<BaseLayout title={title} description={description || subtitle || title} image={coverImg}>
+  <div class="flex flex-col lg:flex-row gap-10">
+    <article class="min-w-0 flex-1">
+      <header class="mb-8 pb-8 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-3">
+          <time datetime={pubDate.toISOString()}>{formattedDate}</time>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+          {title}
+        </h1>
+        {subtitle && (
+          <p class="mt-3 text-lg text-slate-600 dark:text-slate-400 leading-relaxed">{subtitle}</p>
+        )}
+        {tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <a
+                href={`/tags/${encodeURIComponent(tag)}/`}
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 hover:bg-sky-100 hover:text-sky-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-sky-900/50 dark:hover:text-sky-300 transition-colors"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {coverImg && (
+        <img
+          src={coverImg}
+          alt={title}
+          class="w-full max-h-96 object-cover rounded-2xl mb-8 border border-slate-200 dark:border-slate-800"
+        />
+      )}
+
+      <div class="prose prose-slate dark:prose-invert max-w-none prose-headings:scroll-mt-24 prose-a:text-sky-600 dark:prose-a:text-sky-400 prose-a:no-underline hover:prose-a:underline">
+        <Content />
+      </div>
+
+      <nav class="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {prevPost ? (
+          <a
+            href={`/posts/${prevPost.id}/`}
+            class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-500 dark:hover:border-sky-500 transition-colors"
+          >
+            <span class="text-xs font-medium text-slate-400">&larr; 이전 글</span>
+            <p class="mt-1 font-semibold text-slate-900 dark:text-white line-clamp-1">{prevPost.data.title}</p>
+          </a>
+        ) : <div />}
+
+        {nextPost && (
+          <a
+            href={`/posts/${nextPost.id}/`}
+            class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-sky-500 dark:hover:border-sky-500 transition-colors text-right"
+          >
+            <span class="text-xs font-medium text-slate-400">다음 글 &rarr;</span>
+            <p class="mt-1 font-semibold text-slate-900 dark:text-white line-clamp-1">{nextPost.data.title}</p>
+          </a>
+        )}
+      </nav>
+
+      <Disqus url={postUrl} identifier={post.id} />
+    </article>
+
+    <TableOfContents headings={headings} />
+  </div>
+</BaseLayout>
