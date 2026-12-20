@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TableOfContents from '../../components/TableOfContents.astro';
+import TableOfContents from '../../components/TableOfContents';
 import Disqus from '../../components/Disqus.astro';
 
 export async function getStaticPaths() {
@@ -95,6 +95,6 @@ const postUrl = new URL(`/posts/${post.id}/`, Astro.site).toString();
       <Disqus url={postUrl} identifier={post.id} />
     </article>
 
-    <TableOfContents headings={headings} />
+    <TableOfContents client:load headings={headings} />
   </div>
 </BaseLayout>

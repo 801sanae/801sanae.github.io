@@ -1,5 +1,5 @@
 export const SITE_TITLE = '김민영의 기술정리 블로그';
-export const SITE_DESCRIPTION = '금융권 IT 및 백엔드, AI/LLM 실무 경험을 정리하는 개발자 김민영(Dakji)의 기술 블로그입니다.';
+export const SITE_DESCRIPTION = '개발과 기술 학습 내용을 기록하는 기술 블로그입니다.';
 export const SITE_AUTHOR = 'Dakji (김민영)';
 export const SITE_URL = 'https://801sanae.github.io';
 

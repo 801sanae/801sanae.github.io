@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
+import PostCard from '../components/PostCard';
 import { SITE_TITLE, SITE_DESCRIPTION, SOCIAL_LINKS } from '../consts';
 
 const allPosts = (await getCollection('blog')).sort(
@@ -22,7 +22,7 @@ const recentPosts = allPosts.slice(0, 8);
         {SITE_TITLE}
       </h1>
       <p class="mt-2 text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-        열심히 공부하고 있는 중니어 개발자입니다. 금융권 IT, Java/Spring 백엔드, 인프라, 그리고 AI/LLM 실무 경험을 기록합니다.
+        열심히 공부하고 있는 개발자의 기술 정리 블로그입니다.
       </p>
       <div class="mt-4 flex flex-wrap items-center gap-3 text-sm font-medium">
         <a
@@ -63,7 +63,14 @@ const recentPosts = allPosts.slice(0, 8);
 
     <div>
       {recentPosts.map((post) => (
-        <PostCard post={post} />
+        <PostCard
+          id={post.id}
+          title={post.data.title}
+          description={post.data.description}
+          subtitle={post.data.subtitle}
+          pubDate={post.data.pubDate}
+          tags={post.data.tags}
+        />
       ))}
     </div>
 
