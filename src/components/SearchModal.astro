@@ -1,0 +1,108 @@
+<div
+  id="search-modal"
+  class="fixed inset-0 z-50 hidden items-start justify-center pt-20 sm:pt-28 px-4 bg-slate-900/50 backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-label="포스트 검색"
+>
+  <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+    <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+      <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+      </svg>
+      <input
+        id="search-input"
+        type="text"
+        placeholder="제목, 태그, 내용으로 검색..."
+        autocomplete="off"
+        class="w-full bg-transparent text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none text-base"
+      />
+      <kbd class="hidden sm:inline-block px-2 py-0.5 text-xs text-slate-400 bg-slate-100 dark:bg-slate-800 rounded">ESC</kbd>
+    </div>
+    <ul id="search-results" class="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 p-2">
+      <li class="px-3 py-6 text-center text-sm text-slate-400">검색어를 입력하세요.</li>
+    </ul>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const trigger = document.getElementById('search-trigger');
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    let postsCache = null;
+
+    async function loadIndex() {
+      if (postsCache) return postsCache;
+      const res = await fetch('/search-index.json');
+      postsCache = await res.json();
+      return postsCache;
+    }
+
+    function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      input.focus();
+      loadIndex();
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      input.value = '';
+      results.innerHTML = '<li class="px-3 py-6 text-center text-sm text-slate-400">검색어를 입력하세요.</li>';
+    }
+
+    trigger?.addEventListener('click', openModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        modal.classList.contains('hidden') ? openModal() : closeModal();
+      } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    input?.addEventListener('input', async (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        results.innerHTML = '<li class="px-3 py-6 text-center text-sm text-slate-400">검색어를 입력하세요.</li>';
+        return;
+      }
+      const posts = await loadIndex();
+      const matched = posts.filter((p) => {
+        return (
+          p.title.toLowerCase().includes(q) ||
+          (p.description && p.description.toLowerCase().includes(q)) ||
+          p.tags.some((t) => t.toLowerCase().includes(q))
+        );
+      });
+
+      if (matched.length === 0) {
+        results.innerHTML = '<li class="px-3 py-6 text-center text-sm text-slate-400">검색 결과가 없습니다.</li>';
+        return;
+      }
+
+      results.innerHTML = matched
+        .slice(0, 12)
+        .map(
+          (p) => `
+          <li>
+            <a href="/posts/${p.id}/" class="block px-3 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              <div class="font-medium text-slate-900 dark:text-white text-sm">${p.title}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
+                <span>${p.pubDate}</span>
+                ${p.tags.length ? '<span>· ' + p.tags.map((t) => '#' + t).join(' ') + '</span>' : ''}
+              </div>
+            </a>
+          </li>`
+        )
+        .join('');
+    });
+  })();
+</script>

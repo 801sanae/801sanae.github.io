@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const postsByYear = posts.reduce<Record<number, typeof posts>>((acc, post) => {
+  const year = post.data.pubDate.getFullYear();
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(post);
+  return acc;
+}, {});
+
+const years = Object.keys(postsByYear)
+  .map(Number)
+  .sort((a, b) => b - a);
+---
+
+<BaseLayout title="Posts" description="전체 기술 블로그 포스트 목록">
+  <div class="mb-10">
+    <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Posts</h1>
+    <p class="mt-2 text-slate-600 dark:text-slate-400">총 {posts.length}개의 글이 있습니다.</p>
+  </div>
+
+  <div class="space-y-12">
+    {years.map((year) => (
+      <section>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white pb-2 border-b-2 border-slate-900 dark:border-slate-100 inline-block mb-2">
+          {year}
+          <span class="ml-1.5 text-sm font-normal text-slate-400">({postsByYear[year].length})</span>
+        </h2>
+        <div>
+          {postsByYear[year].map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

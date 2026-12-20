@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SOCIAL_LINKS } from '../consts';
+---
+
+<BaseLayout title="About Me" description="개발자 김민영(Dakji) 소개">
+  <div class="max-w-2xl mx-auto">
+    <div class="flex items-center gap-5 mb-8">
+      <img
+        src="/assets/img/aboutme1.jpeg"
+        alt="김민영"
+        class="w-24 h-24 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-slate-700"
+      />
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">About Me</h1>
+        <p class="mt-1 text-slate-600 dark:text-slate-400">Minyoung Kim (Dakji)</p>
+      </div>
+    </div>
+
+    <div class="prose prose-slate dark:prose-invert max-w-none">
+      <p>My name is Minyoung Kim. I have the following qualities:</p>
+      <ul>
+        <li>
+          My MBTI is ENFP, but I have a 49% preference for Introversion (I) and a 51% preference for Extraversion (E).
+        </li>
+        <li>I highly value relationships and am very organization-friendly.</li>
+      </ul>
+
+      <h2>My History</h2>
+      <p>
+        I worked as a junior software developer at
+        <a href="https://hanati.co.kr/kor/main.jsp" target="_blank" rel="noopener noreferrer"><strong>Hana TI</strong></a>,
+        an IT subsidiary of Hana Financial Group, until November 2022. I then worked at
+        <a href="https://www.kblife.co.kr/" target="_blank" rel="noopener noreferrer"><strong>KB Life Insurance</strong></a>,
+        part of KB Financial Group, until March 2023.
+      </p>
+      <p>
+        Since April 2023, I have been working at
+        <a href="https://www.kyobo.com/" target="_blank" rel="noopener noreferrer"><strong>Kyobo Life Insurance</strong></a>. :)
+      </p>
+
+      <h2>Contact</h2>
+      <ul>
+        <li><a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer">GitHub (@801sanae)</a></li>
+        <li><a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn (@ymkved)</a></li>
+        <li><a href={SOCIAL_LINKS.email}>Email (ymkved@gmail.com)</a></li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>
