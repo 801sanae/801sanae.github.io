@@ -14,7 +14,7 @@ const shortname = ANALYTICS.disqusShortname;
   <section class="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800">
     <div id="disqus_thread"></div>
     <script is:inline define:vars={{ shortname, pageUrl: url, pageId: identifier }}>
-      var disqus_config = function () {
+      window.disqus_config = function () {
         this.page.url = pageUrl;
         this.page.identifier = pageId;
       };

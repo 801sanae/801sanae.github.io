@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
+import PostCard from '../../components/PostCard';
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -34,7 +34,14 @@ const years = Object.keys(postsByYear)
         </h2>
         <div>
           {postsByYear[year].map((post) => (
-            <PostCard post={post} />
+            <PostCard
+              id={post.id}
+              title={post.data.title}
+              description={post.data.description}
+              subtitle={post.data.subtitle}
+              pubDate={post.data.pubDate}
+              tags={post.data.tags}
+            />
           ))}
         </div>
       </section>
